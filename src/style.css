@@ -1,10 +1,123 @@
-/* このゲームの遊びの見た目。共通の見た目（タイトル画面・⏏・？・はねる動き）は src/common/common.css */
+/* いないいないばあの遊びの見た目。横向きのスマホ・タブレット・PC が主。共通の見た目（タイトル画面・⏏・？・はねる動き）は src/common/common.css */
 
+:root {
+  /* 3 つの場所の絵（place/<id>.webp）は、512×512 の枠に収めてあり、場所の上辺は枠の上から --cover の位置にある */
+  --place-width: 84%; /* 場所の絵の幅（枠に対して）。下と中央に寄せる */
+  --pic-size: 62%; /* 隠れる絵の大きさ（枠に対して） */
+}
+
+/* 背景は場面ごとに替わる（緑の野原・水色・うす黄）。data-bg は game.ts が付ける */
 .play-screen {
+  --bg-scene: #bfe3a0;
   position: relative;
   height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--bg-scene);
   padding-block: max(12px, env(safe-area-inset-top, 0px))
     max(12px, env(safe-area-inset-bottom, 0px));
   padding-left: max(12px, env(safe-area-inset-left, 0px));
   padding-right: max(12px, env(safe-area-inset-right, 0px));
+  transition: background-color 0.4s ease;
+}
+
+.play-screen[data-bg="1"] {
+  --bg-scene: #b5dff0;
+}
+
+.play-screen[data-bg="2"] {
+  --bg-scene: #faeeb8;
+}
+
+/* 3 つの場所を横に並べる。大きさは、画面の幅の 3 分の 1 弱と、出てきた絵の分の高さ（枠の 1.45 倍）から決める */
+.hideouts {
+  --size: min(26vw, 58vh);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3vw;
+  /* 出てきた絵が枠の上にはみ出す分 */
+  padding-top: calc(var(--size) * 0.45);
+}
+
+.hideout {
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  /* 絵が枠の外へ出ても見えるように */
+  overflow: visible;
+}
+
+.place,
+.pic {
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.place {
+  position: absolute;
+  left: calc((100% - var(--place-width)) / 2);
+  bottom: 0;
+  width: var(--place-width);
+  height: var(--place-width);
+  z-index: 2;
+}
+
+/* 隠れる絵は場所の後ろ。場所ごとの上辺（--cover）から、絵の上の 4 割ほどが見える高さに置く */
+.pic-wrap {
+  --cover: 0.08;
+  --reveal: 0.25; /* 場所の上辺から上に見える部分（枠に対して。絵の高さの 4 割ほど） */
+  position: absolute;
+  left: calc((100% - var(--pic-size)) / 2);
+  width: var(--pic-size);
+  height: var(--pic-size);
+  /* 場所の上辺 = 1 - 場所の幅 × (1 - 場所の絵の中の上辺) */
+  top: calc((1 - 0.84 * (1 - var(--cover)) - var(--reveal)) * 100%);
+  z-index: 1;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.hideout[data-place="grass"] .pic-wrap {
+  --cover: 0.206;
+}
+
+.hideout[data-place="box"] .pic-wrap {
+  --cover: 0.08;
+  --reveal: 0.29; /* 箱は上のふちが厚く、絵が隠れやすいので、少し多く見せる */
+}
+
+.hideout[data-place="leaf"] .pic-wrap {
+  --cover: 0.025;
+}
+
+/* 出てきた絵は場所の前に立つ */
+.hideout.found .pic-wrap {
+  z-index: 3;
+  /* 絵の下が、場所の上辺より少し下（枠の 12%）にくる高さまで上げる（絵の高さは枠の 62%） */
+  transform: translateY(calc(-100% * (0.5 - var(--reveal)) / 0.62));
+}
+
+.pic {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hideout:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-screen,
+  .pic-wrap {
+    transition: none;
+  }
 }
