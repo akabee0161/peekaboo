@@ -103,6 +103,9 @@ export function startGame(root: HTMLElement, deps: GameDeps): void {
     attachActivate(button, () => {
       if (busy) return;
       busy = true;
+      // 次の場面を待っている間の再タッチは、待ちをやめる（名前の途中で場面が替わらないように）。名前を読み終えたら、maybeAdvance があらためて待つ
+      clearTimeout(nextTimer);
+      nextTimer = undefined;
       bouncer.bounce(pic);
       const wasFound = button.classList.contains('found');
       if (!wasFound) {

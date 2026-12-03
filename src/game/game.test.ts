@@ -180,6 +180,22 @@ describe('startGame', () => {
     expect(sceneIds()).toEqual(scene2);
   });
 
+  it('does not move on in the middle of a name when a found picture is touched while waiting', async () => {
+    const before = sceneIds();
+    for (const h of hideouts()) await find(h);
+    await vi.advanceTimersByTimeAsync(NEXT_SCENE_MS - 100); // 待ちの終わりの少し前
+    const first = hideouts()[0];
+    if (!first) throw new Error('no hideout');
+    touch(first); // 名前が鳴り始める
+    await vi.advanceTimersByTimeAsync(300); // 元の待ちの時刻を過ぎても、名前の途中では替わらない
+    expect(sceneIds()).toEqual(before);
+    await fake.finish(); // 名前を読み終えてから、あらためて待つ
+    await vi.advanceTimersByTimeAsync(NEXT_SCENE_MS - 1);
+    expect(sceneIds()).toEqual(before);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(sceneIds()).not.toEqual(before);
+  });
+
   it('keeps going to the next scene even if the voices cannot be loaded', async () => {
     fake.audio.playToEnd.mockRejectedValue(new Error('load'));
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
