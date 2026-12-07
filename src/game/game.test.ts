@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioPlayer } from '../common/audio';
 import { NEXT_SCENE_MS, startGame } from './game';
 import { PLACES } from './scene';
@@ -48,7 +48,7 @@ describe('startGame', () => {
   let root: HTMLElement;
   let fake: ReturnType<typeof fakeAudio>;
   let audio: AudioPlayer;
-  let onExit: ReturnType<typeof vi.fn>;
+  let onExit: Mock<() => void>;
 
   const hideouts = () => [...root.querySelectorAll<HTMLButtonElement>('.hideout')];
   const idOf = (h: HTMLElement) => h.dataset.id ?? '';
